@@ -1,0 +1,45 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default
+  group_by: ["alertname", "cluster"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    # Criticals page faster and repeat more often than warnings.
+    - matchers:
+        - severity="critical"
+      receiver: default
+      group_wait: 10s
+      repeat_interval: 1h
+
+# Don't send a warning for something already firing as critical
+# on the same cluster/instance.
+inhibit_rules:
+  - source_matchers:
+      - severity="critical"
+    target_matchers:
+      - severity="warning"
+    equal: ["alertname", "cluster", "instance"]
+
+receivers:
+  # PLACEHOLDER: alerts are accepted and visible in the Alertmanager UI
+  # but delivered nowhere. Replace with the real destination at sign-off,
+  # e.g. Slack:
+  #
+  # - name: default
+  #   slack_configs:
+  #     - api_url: "https://hooks.slack.com/services/XXX/YYY/ZZZ"
+  #       channel: "#hdfs-alerts"
+  #       send_resolved: true
+  #       title: '{{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+  #       text: '{{ range .Alerts }}{{ .Annotations.summary }}
+  #              {{ .Annotations.description }}{{ end }}'
+  #
+  # or PagerDuty (pagerduty_configs with a routing_key), or email
+  # (email_configs + global smtp_* settings). Keep secrets out of git:
+  # mount them via a file (api_url_file / routing_key_file) or env-substitute
+  # at deploy time.
+  - name: default

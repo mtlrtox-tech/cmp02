@@ -1,0 +1,1 @@
+[{"labels":{"cluster":"hdfs-prod","role":"host"},"targets":["node-exporter:9100"]}]
