@@ -1,0 +1,1 @@
+[{"labels":{"cluster":"hdfs-prod","role":"datanode"},"targets":["host.docker.internal:7072"]}]

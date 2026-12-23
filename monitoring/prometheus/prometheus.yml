@@ -1,0 +1,40 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: hdfs-monitoring
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - /etc/prometheus/alerts/*.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+
+  # HDFS targets live in targets/*.json (file_sd) so adding a node is a
+  # JSON edit, not a config reload. Keep the cluster/role labels: the
+  # dashboard and alerts group on them.
+  - job_name: hdfs-namenode
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/namenode.json"]
+        refresh_interval: 30s
+
+  - job_name: hdfs-datanode
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/datanode.json"]
+        refresh_interval: 30s
+
+  - job_name: node
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/node.json"]
+        refresh_interval: 30s

@@ -1,0 +1,55 @@
+# Prometheus JMX exporter rules for a DataNode.
+# Attach as a javaagent (see README) on port 7072.
+# The FSDatasetState / DataNodeActivity MBean names carry a per-node suffix
+# (uuid / host-port), hence the .* in those patterns.
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+rules:
+  # --- FSDatasetState: local storage ---
+  - pattern: 'Hadoop<service=DataNode, name=FSDatasetState-.*><>Capacity: (\d+)'
+    name: hdfs_datanode_capacity_bytes
+    type: GAUGE
+  - pattern: 'Hadoop<service=DataNode, name=FSDatasetState-.*><>DfsUsed: (\d+)'
+    name: hdfs_datanode_used_bytes
+    type: GAUGE
+  - pattern: 'Hadoop<service=DataNode, name=FSDatasetState-.*><>Remaining: (\d+)'
+    name: hdfs_datanode_remaining_bytes
+    type: GAUGE
+  - pattern: 'Hadoop<service=DataNode, name=FSDatasetState-.*><>NumFailedVolumes: (\d+)'
+    name: hdfs_datanode_failed_volumes
+    type: GAUGE
+
+  # --- DataNodeActivity: throughput ---
+  - pattern: 'Hadoop<service=DataNode, name=DataNodeActivity-.*><>BytesWritten: (\d+)'
+    name: hdfs_datanode_bytes_written_total
+    type: COUNTER
+  - pattern: 'Hadoop<service=DataNode, name=DataNodeActivity-.*><>BytesRead: (\d+)'
+    name: hdfs_datanode_bytes_read_total
+    type: COUNTER
+  - pattern: 'Hadoop<service=DataNode, name=DataNodeActivity-.*><>BlocksWritten: (\d+)'
+    name: hdfs_datanode_blocks_written_total
+    type: COUNTER
+  - pattern: 'Hadoop<service=DataNode, name=DataNodeActivity-.*><>BlocksRead: (\d+)'
+    name: hdfs_datanode_blocks_read_total
+    type: COUNTER
+  - pattern: 'Hadoop<service=DataNode, name=DataNodeActivity-.*><>BlockReportsAvgTime: ([\d.]+)'
+    name: hdfs_datanode_block_report_avg_ms
+    type: GAUGE
+
+  # --- JVM (same metric names as the NameNode; role label tells them apart) ---
+  - pattern: 'Hadoop<service=DataNode, name=JvmMetrics><>MemHeapUsedM: ([\d.]+)'
+    name: hdfs_jvm_heap_used_mb
+    type: GAUGE
+  - pattern: 'Hadoop<service=DataNode, name=JvmMetrics><>MemHeapMaxM: ([\d.]+)'
+    name: hdfs_jvm_heap_max_mb
+    type: GAUGE
+  - pattern: 'Hadoop<service=DataNode, name=JvmMetrics><>GcTimeMillis(\w+): (\d+)'
+    name: hdfs_jvm_gc_time_ms_total
+    labels:
+      gc: "$1"
+    type: COUNTER
+  - pattern: 'Hadoop<service=DataNode, name=JvmMetrics><>GcCount(\w+): (\d+)'
+    name: hdfs_jvm_gc_count_total
+    labels:
+      gc: "$1"
+    type: COUNTER
